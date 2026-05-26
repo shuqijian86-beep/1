@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>文风蒸馏器</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital@0;1&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#0e0e10;--surface:#17171a;--surface2:#1e1e22;
+  --border:#2a2a30;--accent:#a78bfa;--accent2:#f472b6;
+  --text:#e8e8ec;--muted:#6b6b78;--green:#34d399;--red:#f87171;
+}
+body{background:var(--bg);color:var(--text);font-family:'Noto Sans SC',sans-serif;min-height:100vh;padding:32px 20px 80px;}
+.container{max-width:800px;margin:0 auto;}
+
+header{display:flex;align-items:center;gap:12px;margin-bottom:32px;}
+.logo-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;}
+.logo-text{font-family:'Space Mono',monospace;font-size:14px;}.logo-text span{color:var(--accent);}
+.badge{margin-left:auto;font-size:10px;font-family:'Space Mono',monospace;color:var(--muted);border:1px solid var(--border);padding:3px 10px;border-radius:20px;}
+
+/* card */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:14px;}
+.card-title{font-size:11px;font-family:'Space Mono',monospace;color:var(--muted);letter-spacing:0.2em;text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.card-title::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* provider tabs */
+.provider-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
+.ptab{padding:7px 14px;border-radius:8px;border:1px solid var(--border);font-size:12px;color:var(--muted);cursor:pointer;transition:all 0.2s;background:transparent;}
+.ptab:hover{border-color:var(--accent);color:var(--text);}
+.ptab.active{border-color:var(--accent);color:var(--accent);background:rgba(167,139,250,0.08);}
+
+/* form */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+.form-row.one{grid-template-columns:1fr;}
+label{font-size:11px;color:var(--muted);display:block;margin-bottom:5px;font-family:'Space Mono',monospace;}
+input,select{
+  width:100%;background:var(--surface2);border:1px solid var(--border);
+  border-radius:8px;padding:10px 12px;color:var(--text);
+  font-family:'Noto Sans SC',sans-serif;font-size:13px;outline:none;
+  transition:border-color 0.2s;
+}
+input:focus,select:focus{border-color:var(--accent);}
+input::placeholder{color:var(--muted);}
+select option{background:var(--surface2);}
+
+.fetch-btn{
+  padding:10px 16px;background:rgba(167,139,250,0.1);border:1px solid var(--accent);
+  border-radius:8px;color:var(--accent);font-size:12px;font-family:'Space Mono',monospace;
+  cursor:pointer;white-space:nowrap;transition:all 0.2s;
+}
+.fetch-btn:hover{background:rgba(167,139,250,0.2);}
+.fetch-btn:disabled{opacity:0.4;cursor:not-allowed;}
+
+.model-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;margin-bottom:10px;}
+
+/* slider */
+.slider-row{display:flex;align-items:center;gap:12px;margin-bottom:4px;}
+.slider-label{font-size:11px;color:var(--muted);font-family:'Space Mono',monospace;min-width:80px;}
+.slider-val{font-size:12px;color:var(--accent);font-family:'Space Mono',monospace;min-width:30px;text-align:right;}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:4px;background:var(--border);border-radius:2px;outline:none;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--accent);cursor:pointer;}
+
+/* status dot */
+.status{display:flex;align-items:center;gap:6px;font-size:11px;font-family:'Space Mono',monospace;margin-top:8px;}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--muted);}
+.dot.ok{background:var(--green);}
+.dot.err{background:var(--red);}
+
+/* textarea */
+textarea{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px;color:var(--text);font-family:'Noto Sans SC',sans-serif;font-size:14px;line-height:1.8;resize:vertical;min-height:160px;outline:none;font-weight:300;transition:border-color 0.2s;}
+textarea:focus{border-color:var(--accent);}
+textarea::placeholder{color:var(--muted);}
+
+/* opts */
+.opts{display:flex;gap:8px;flex-wrap:wrap;}
+.opt{padding:7px 14px;border-radius:8px;border:1px solid var(--border);font-size:12px;color:var(--muted);cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:6px;}
+.opt:hover{border-color:var(--accent);color:var(--text);}
+.opt.active{border-color:var(--accent);color:var(--accent);background:rgba(167,139,250,0.08);}
+
+/* run */
+.run-btn{width:100%;padding:15px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:12px;color:white;font-size:14px;font-family:'Noto Sans SC',sans-serif;font-weight:500;cursor:pointer;transition:opacity 0.2s,transform 0.2s;margin-bottom:14px;}
+.run-btn:hover{opacity:0.9;transform:translateY(-1px);}
+.run-btn:disabled{opacity:0.4;cursor:not-allowed;transform:none;}
+
+/* loading */
+.loading{display:none;text-align:center;padding:32px;color:var(--muted);font-size:12px;font-family:'Space Mono',monospace;}
+.dots{display:inline-flex;gap:5px;margin-top:10px;}
+.dots span{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:bop 1.2s ease infinite;}
+.dots span:nth-child(2){animation-delay:0.2s;}
+.dots span:nth-child(3){animation-delay:0.4s;}
+@keyframes bop{0%,80%,100%{transform:scale(0.7);opacity:0.3;}40%{transform:scale(1.2);opacity:1;}}
+
+/* result */
+.result{display:none;}
+.rtabs{display:flex;gap:2px;margin-bottom:0;}
+.rtab{padding:9px 16px;font-size:11px;font-family:'Space Mono',monospace;color:var(--muted);cursor:pointer;border:1px solid var(--border);border-bottom:none;border-radius:10px 10px 0 0;background:var(--surface);transition:all 0.2s;}
+.rtab.active{color:var(--accent);border-color:var(--accent);background:rgba(167,139,250,0.05);}
+.rbox{background:var(--surface);border:1px solid var(--border);border-radius:0 14px 14px 14px;padding:24px;position:relative;}
+.rtab-content{display:none;}.rtab-content.active{display:block;}
+.result-text{font-size:13px;line-height:1.9;color:var(--text);white-space:pre-wrap;font-weight:300;}
+.result-text.mono{font-family:'Space Mono',monospace;font-size:12px;background:rgba(0,0,0,0.3);padding:16px;border-radius:8px;border:1px solid var(--border);}
+.copy-btn{position:absolute;top:14px;right:14px;background:transparent;border:1px solid var(--border);border-radius:8px;color:var(--muted);font-size:11px;font-family:'Space Mono',monospace;padding:5px 12px;cursor:pointer;transition:all 0.2s;}
+.copy-btn:hover,.copy-btn.ok{border-color:var(--green);color:var(--green);}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <div class="logo-icon">⚗️</div>
+  <div class="logo-text"><span>//</span> 文风蒸馏器 v2</div>
+  <div class="badge">ST PRESET READY</div>
+</header>
+
+<!-- API CONFIG -->
+<div class="card">
+  <div class="card-title">API 配置</div>
+
+  <div class="provider-tabs">
+    <div class="ptab active" data-p="openai" onclick="selectProvider(this)">OpenAI</div>
+    <div class="ptab" data-p="anthropic" onclick="selectProvider(this)">Anthropic</div>
+    <div class="ptab" data-p="gemini" onclick="selectProvider(this)">Gemini</div>
+    <div class="ptab" data-p="custom" onclick="selectProvider(this)">自定义</div>
+  </div>
+
+  <div class="form-row">
+    <div>
+      <label>Base URL</label>
+      <input type="text" id="baseUrl" placeholder="https://api.openai.com/v1">
+    </div>
+    <div>
+      <label>API Key</label>
+      <input type="password" id="apiKey" placeholder="sk-...">
+    </div>
+  </div>
+
+  <div class="model-row">
+    <div>
+      <label>模型</label>
+      <select id="modelSelect"><option value="">— 先获取模型列表 —</option></select>
+    </div>
+    <button class="fetch-btn" id="fetchBtn" onclick="fetchModels()">获取模型</button>
+  </div>
+
+  <div>
+    <div class="slider-row">
+      <span class="slider-label">Temperature</span>
+      <input type="range" min="0" max="2" step="0.05" value="0.85" id="tempSlider" oninput="document.getElementById('tempVal').textContent=this.value">
+      <span class="slider-val" id="tempVal">0.85</span>
+    </div>
+    <div class="slider-row">
+      <span class="slider-label">Max Tokens</span>
+      <input type="number" id="tokenInput" value="4096" min="256" step="256" style="width:100px;padding:4px 8px;font-size:12px;font-family:'Space Mono',monospace;">
+      <label style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);margin:0;cursor:pointer;">
+        <input type="checkbox" id="noLimit" onchange="document.getElementById('tokenInput').disabled=this.checked" style="width:auto;background:none;border:none;"> 不限制
+      </label>
+    </div>
+  </div>
+
+  <div class="status"><div class="dot" id="statusDot"></div><span id="statusMsg">未连接</span></div>
+</div>
+
+<!-- INPUT -->
+<div class="card">
+  <div class="card-title">输入原文</div>
+  <textarea id="inputText" placeholder="粘贴你想蒸馏的文章、对话、段落……任何文字都可以。"></textarea>
+</div>
+
+<!-- OPTIONS -->
+<div class="card">
+  <div class="card-title">输出设置</div>
+  <div style="margin-bottom:12px;">
+    <label style="margin-bottom:8px;">输出语言</label>
+    <div class="opts">
+      <div class="opt active" data-lang="zh" onclick="selOpt(this,'lang')">中文预设</div>
+      <div class="opt" data-lang="en" onclick="selOpt(this,'lang')">English</div>
+      <div class="opt" data-lang="both" onclick="selOpt(this,'lang')">双语</div>
+    </div>
+  </div>
+  <div>
+    <label style="margin-bottom:8px;">蒸馏深度</label>
+    <div class="opts">
+      <div class="opt active" data-depth="standard" onclick="selOpt(this,'depth')">标准</div>
+      <div class="opt" data-depth="deep" onclick="selOpt(this,'depth')">深度</div>
+      <div class="opt" data-depth="minimal" onclick="selOpt(this,'depth')">精简</div>
+    </div>
+  </div>
+</div>
+
+<button class="run-btn" id="runBtn" onclick="distill()">⚗️ 开始蒸馏</button>
+
+<div class="loading" id="loading">
+  正在蒸馏文风特征……
+  <div class="dots"><span></span><span></span><span></span></div>
+</div>
+
+<div class="result" id="result">
+  <div class="rtabs">
+    <div class="rtab active" onclick="switchTab('analysis',this)">分析报告</div>
+    <div class="rtab" onclick="switchTab('preset',this)">ST 预设</div>
+  </div>
+  <div class="rbox">
+    <div class="rtab-content active" id="tab-analysis">
+      <div id="analysisContent" class="result-text"></div>
+    </div>
+    <div class="rtab-content" id="tab-preset">
+      <button class="copy-btn" id="copyBtn" onclick="copyPreset()">复制</button>
+      <div class="result-text mono" id="presetContent"></div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+const PROVIDERS = {
+  openai:    { url: 'https://api.openai.com/v1', modelsPath: '/models', chatPath: '/chat/completions' },
+  anthropic: { url: 'https://api.anthropic.com', modelsPath: null, chatPath: '/v1/messages', staticModels: ['claude-opus-4-5','claude-sonnet-4-6','claude-haiku-4-5','claude-opus-4-7'] },
+  gemini:    { url: 'https://generativelanguage.googleapis.com', modelsPath: null, chatPath: '/v1beta/openai/chat/completions', staticModels: ['gemini-2.0-flash','gemini-1.5-pro','gemini-1.5-flash'] },
+  custom:    { url: '', modelsPath: '/models', chatPath: '/chat/completions' },
+};
+
+let currentProvider = 'openai';
+let selectedLang = 'zh';
+let selectedDepth = 'standard';
+let presetRaw = '';
+
+function selectProvider(el) {
+  document.querySelectorAll('.ptab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  currentProvider = el.dataset.p;
+  const p = PROVIDERS[currentProvider];
+  document.getElementById('baseUrl').value = p.url;
+  document.getElementById('modelSelect').innerHTML = '<option value="">— 先获取模型列表 —</option>';
+  setStatus('', '未连接');
+  // prefill static models
+  if (p.staticModels) {
+    const sel = document.getElementById('modelSelect');
+    sel.innerHTML = '';
+    p.staticModels.forEach(m => { const o = document.createElement('option'); o.value = m; o.textContent = m; sel.appendChild(o); });
+    setStatus('ok', '模型已加载');
+  }
+}
+
+function selOpt(el, group) {
+  document.querySelectorAll(`.opt[data-${group}]`).forEach(o => o.classList.remove('active'));
+  el.classList.add('active');
+  if (group === 'lang') selectedLang = el.dataset.lang;
+  if (group === 'depth') selectedDepth = el.dataset.depth;
+}
+
+function setStatus(type, msg) {
+  const dot = document.getElementById('statusDot');
+  dot.className = 'dot' + (type ? ' '+type : '');
+  document.getElementById('statusMsg').textContent = msg;
+}
+
+async function fetchModels() {
+  const key = document.getElementById('apiKey').value.trim();
+  const base = document.getElementById('baseUrl').value.trim();
+  const p = PROVIDERS[currentProvider];
+  if (!key) { alert('请先填写 API Key'); return; }
+  if (!base) { alert('请填写 Base URL'); return; }
+  if (!p.modelsPath) { setStatus('ok', '使用内置模型列表'); return; }
+
+  const btn = document.getElementById('fetchBtn');
+  btn.disabled = true; btn.textContent = '获取中…';
+  setStatus('', '连接中…');
+
+  try {
+    const headers = { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' };
+    if (currentProvider === 'anthropic') { headers['x-api-key'] = key; headers['anthropic-version'] = '2023-06-01'; delete headers['Authorization']; }
+
+    const res = await fetch(base.replace(/\/$/, '') + p.modelsPath, { headers });
+    if (!res.ok) throw new Error(res.status);
+    const json = await res.json();
+    const models = (json.data || json.models || []).map(m => m.id || m.name || m).filter(Boolean).sort();
+
+    const sel = document.getElementById('modelSelect');
+    sel.innerHTML = '';
+    models.forEach(m => { const o = document.createElement('option'); o.value = m; o.textContent = m; sel.appendChild(o); });
+    setStatus('ok', `已获取 ${models.length} 个模型`);
+  } catch(e) {
+    setStatus('err', '获取失败：' + e.message);
+  }
+  btn.disabled = false; btn.textContent = '获取模型';
+}
+
+function switchTab(name, el) {
+  document.querySelectorAll('.rtab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.rtab-content').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+function copyPreset() {
+  navigator.clipboard.writeText(presetRaw).then(() => {
+    const b = document.getElementById('copyBtn');
+    b.textContent = '已复制 ✓'; b.classList.add('ok');
+    setTimeout(() => { b.textContent = '复制'; b.classList.remove('ok'); }, 2000);
+  });
+}
+
+async function distill() {
+  const text = document.getElementById('inputText').value.trim();
+  const key = document.getElementById('apiKey').value.trim();
+  const base = document.getElementById('baseUrl').value.trim();
+  const model = document.getElementById('modelSelect').value;
+  const temp = parseFloat(document.getElementById('tempSlider').value);
+  const noLimit = document.getElementById('noLimit').checked;
+  const maxTok = noLimit ? null : parseInt(document.getElementById('tokenInput').value);
+
+  if (!text || text.length < 30) { alert('请粘贴至少30字的文本'); return; }
+  if (!key) { alert('请填写 API Key'); return; }
+  if (!model) { alert('请选择模型'); return; }
+
+  document.getElementById('runBtn').disabled = true;
+  document.getElementById('loading').style.display = 'block';
+  document.getElementById('result').style.display = 'none';
+
+  const langInstr = selectedLang === 'zh' ? '请用中文输出所有内容。' : selectedLang === 'en' ? 'Output everything in English.' : '请同时输出中英文版本。';
+  const depthInstr = selectedDepth === 'deep' ? '进行极其深入细致的分析，覆盖所有文风维度。' : selectedDepth === 'minimal' ? '只提炼3-5个最核心特征，预设要精简。' : '进行标准深度分析。';
+
+  const systemPrompt = `你是专业的文风分析与蒸馏专家。${langInstr}${depthInstr}
+分析完成后，输出两部分内容，严格用 [ANALYSIS] 和 [PRESET] 作为分隔标记：
+[ANALYSIS]
+分析文风特征：句式节奏、词汇倾向、叙事视角、情感温度、标点习惯等。
+[PRESET]
+输出一段可直接粘贴进SillyTavern Writing Style预设的描述。要具体、自然、可执行，让AI能真正模仿这种风格写作。长度${selectedDepth==='minimal'?'80-120字':selectedDepth==='deep'?'250-400字':'150-250字'}。`;
+
+  const userMsg = `请分析以下文本的文风：\n\n${text}`;
+
+  try {
+    let res, json, fullText;
+    const p = PROVIDERS[currentProvider];
+    const url = (currentProvider === 'custom' ? base : p.url).replace(/\/$/, '');
+
+    if (currentProvider === 'anthropic') {
+      const body = { model, system: systemPrompt, messages: [{ role:'user', content: userMsg }] };
+      if (maxTok) body.max_tokens = maxTok; else body.max_tokens = 8192;
+      res = await fetch(url + '/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01' },
+        body: JSON.stringify(body)
+      });
+      json = await res.json();
+      fullText = (json.content||[]).map(c=>c.text||'').join('');
+    } else {
+      // OpenAI-compatible
+      const body = { model, temperature: temp, messages: [{ role:'system', content: systemPrompt },{ role:'user', content: userMsg }] };
+      if (maxTok) body.max_tokens = maxTok;
+      res = await fetch(url + (p.chatPath || '/chat/completions'), {
+        method: 'POST',
+        headers: { 'Content-Type':'application/json','Authorization':'Bearer '+key },
+        body: JSON.stringify(body)
+      });
+      json = await res.json();
+      fullText = json.choices?.[0]?.message?.content || JSON.stringify(json);
+    }
+
+    const parts = fullText.split('[PRESET]');
+    const analysisPart = parts[0].replace('[ANALYSIS]','').trim();
+    presetRaw = parts[1]?.trim() || '';
+
+    document.getElementById('analysisContent').textContent = analysisPart;
+    document.getElementById('presetContent').textContent = presetRaw;
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('result').style.display = 'block';
+    setStatus('ok', '蒸馏完成');
+
+  } catch(e) {
+    document.getElementById('loading').style.display = 'none';
+    setStatus('err', '请求失败：' + e.message);
+    alert('蒸馏失败：' + e.message);
+  }
+  document.getElementById('runBtn').disabled = false;
+}
+
+// init
+selectProvider(document.querySelector('.ptab.active'));
+</script>
+</body>
+</html>
